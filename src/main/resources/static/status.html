@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Status Pesanan — Nusantara Kitchen</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { margin: 0; background: #faf8f5; color: #1c1917; padding-bottom: 30px; }
+        header { background: #1c1917; color: white; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; }
+        .pill { background: #ea580c; padding: 6px 14px; border-radius: 99px; font-weight: 800; font-size: 12px; }
+        .container { max-width: 500px; margin: 16px auto; padding: 0 16px; }
+        .sound-banner { background: #fff7ed; border: 1px solid #fdba74; color: #9a3412; padding: 10px 14px; border-radius: 14px; font-size: 12px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
+        .sound-btn { background: #ea580c; color: white; border: none; padding: 6px 12px; border-radius: 8px; font-weight: 800; font-size: 11px; cursor: pointer; white-space: nowrap; }
+        .card { background: white; border: 1px solid #f5f5f4; border-radius: 20px; padding: 20px; margin-bottom: 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.04); }
+        .hero { text-align: center; transition: 0.3s; }
+        .live-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: currentColor; margin-right: 6px; animation: pulse 1.4s infinite; }
+        @keyframes pulse { 0% { opacity: 1; transform: scale(1); } 50% { opacity: 0.3; transform: scale(1.4); } 100% { opacity: 1; transform: scale(1); } }
+        .badge { display: inline-flex; align-items: center; padding: 6px 14px; border-radius: 99px; font-size: 11px; font-weight: 800; margin-bottom: 12px; }
+        .order-code-box { display: inline-block; background: #1c1917; color: #fed7aa; font-family: monospace; font-weight: 800; font-size: 14px; padding: 6px 14px; border-radius: 10px; margin-bottom: 14px; letter-spacing: 1px; }
+        .hero-icon-wrap { width: 72px; height: 72px; border-radius: 22px; margin: 0 auto 14px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.85); box-shadow: 0 8px 20px rgba(0,0,0,0.06); }
+        .hero-icon-wrap svg { width: 38px; height: 38px; }
+        .stepper { display: flex; justify-content: space-between; position: relative; margin-top: 18px; }
+        .stepper::before { content: ''; position: absolute; top: 21px; left: 16%; right: 16%; height: 4px; background: #e7e5e4; z-index: 1; border-radius: 99px; }
+        .step { position: relative; z-index: 2; text-align: center; width: 33%; }
+        .circle { width: 44px; height: 44px; border-radius: 50%; background: white; border: 2px solid #d6d3d1; color: #a8a29e; display: inline-flex; align-items: center; justify-content: center; transition: 0.3s; }
+        .circle svg { width: 20px; height: 20px; stroke-width: 2.2; }
+        .step.active .circle { background: var(--step-color); border-color: var(--step-color); color: white; transform: scale(1.06); }
+        .step-label { font-size: 11px; margin-top: 8px; color: #78716c; font-weight: 600; }
+        .step.active .step-label { color: #1c1917; font-weight: 800; }
+        .receipt-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: #faf8f5; padding: 12px; border-radius: 12px; font-size: 12px; margin-bottom: 14px; }
+        .item-row { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px dashed #e7e5e4; font-size: 13px; }
+        .sum-line { display: flex; justify-content: space-between; font-size: 12px; color: #78716c; margin-top: 8px; }
+        .total-box { background: #fff7ed; padding: 14px; border-radius: 12px; display: flex; justify-content: space-between; font-weight: 800; margin-top: 12px; color: #7c2d12; font-size: 15px; }
+        .btn-back { display: block; text-align: center; background: #1c1917; color: white; text-decoration: none; padding: 15px; border-radius: 14px; font-weight: 800; margin-top: 16px; font-size: 14px; }
+    </style>
+</head>
+<body>
+
+<audio id="sndAccepted" src="assets/money-soundfx.mp3" preload="auto"></audio>
+<audio id="sndReady" src="assets/yellow-undertale.mp3" preload="auto"></audio>
+
+<header>
+    <div>
+        <div style="color:#fed7aa; font-weight:800; font-size:15px;">LIVE TRACKING PESANAN</div>
+        <div style="font-size:12px; color:#a8a29e;" id="metaText">Memuat...</div>
+    </div>
+    <div class="pill" id="tablePill">-</div>
+</header>
+
+<div class="container">
+    <div class="sound-banner" id="soundBanner">
+        <span>&#128276; Aktifkan notifikasi suara agar berbunyi saat pesanan diproses</span>
+        <button class="sound-btn" onclick="unlockAudio()">Aktifkan</button>
+    </div>
+
+    <div class="card hero" id="heroCard">
+        <div><span class="badge" id="heroBadge"><span class="live-dot"></span>MEMUAT</span></div>
+        <div class="order-code-box" id="codeBox">ORD-XXXXXX</div>
+        <div class="hero-icon-wrap" id="heroIcon"></div>
+        <h2 style="margin:0 0 6px; font-size:19px; font-weight:800;" id="heroTitle">Mohon tunggu...</h2>
+        <p style="margin:0; font-size:13px; line-height:1.5;" id="heroSub">Mengambil data pesanan Anda</p>
+    </div>
+
+    <div class="card">
+        <div style="font-size:12px; font-weight:800; color:#57534e;">Tahapan Pemrosesan</div>
+        <div class="stepper" id="stepper">
+            <div class="step" id="step1"><div class="circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="m9 14 2 2 4-4"/></svg></div><div class="step-label">Diterima Kasir</div></div>
+            <div class="step" id="step2"><div class="circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3"/><path d="M8 4v2"/><path d="M16 4v2"/><path d="M4 11h16a1 1 0 0 1 1 1v1a7 7 0 0 1-7 7h-4a7 7 0 0 1-7-7v-1a1 1 0 0 1 1-1Z"/><path d="M21 12h2"/></svg></div><div class="step-label">Dimasak Dapur</div></div>
+            <div class="step" id="step3"><div class="circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M2 19h20"/><path d="M4 19a8 8 0 0 1 16 0"/><path d="M12 7v4"/><circle cx="12" cy="6" r="1"/></svg></div><div class="step-label">Siap Disajikan</div></div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div style="font-weight:800; font-size:15px; margin-bottom:12px;">Struk Digital (E-Receipt)</div>
+        <div class="receipt-meta">
+            <div><span style="color:#78716c;">Kode Pesanan:</span><br><b style="font-family:monospace;" id="receiptCode">-</b></div>
+            <div><span style="color:#78716c;">Pemesan:</span><br><b id="custText">-</b></div>
+            <div><span style="color:#78716c;">Pembayaran:</span><br><b id="payText">-</b></div>
+            <div><span style="color:#78716c;">Waktu Pesan:</span><br><b id="timeText">-</b></div>
+        </div>
+        <div id="itemsList"></div>
+        <div style="font-size:12px; font-style:italic; color:#78716c; margin-top:10px;" id="noteText">Catatan: -</div>
+        <div class="sum-line"><span>Subtotal</span><span id="subText">Rp 0</span></div>
+        <div class="sum-line"><span>PB1 (10%)</span><span id="taxText">Rp 0</span></div>
+        <div class="total-box"><span>Total Pembayaran</span><span style="color:#ea580c;" id="totalText">Rp 0</span></div>
+    </div>
+
+    <a href="#" id="btnOrderAgain" class="btn-back">+ Pesan Menu Tambahan</a>
+</div>
+
+<script>
+    const params = new URLSearchParams(window.location.search);
+    const orderId = params.get('id');
+    const formatRp = (n) => 'Rp ' + n.toLocaleString('id-ID');
+    let previousStatus = null;
+
+    function unlockAudio() {
+        const a1 = document.getElementById('sndAccepted');
+        const a2 = document.getElementById('sndReady');
+        [a1, a2].forEach(a => {
+            a.muted = true;
+            a.play().then(() => {
+                a.pause();
+                a.currentTime = 0;
+                a.muted = false;
+            }).catch(() => {});
+        });
+        document.getElementById('soundBanner').style.display = 'none';
+    }
+
+    function playSound(elementId) {
+        const audio = document.getElementById(elementId);
+        if (audio) {
+            audio.currentTime = 0;
+            audio.play().catch(() => {
+                document.getElementById('soundBanner').style.display = 'flex';
+            });
+        }
+    }
+
+    const icons = {
+        MENUNGGU: `<svg viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="m9 14 2 2 4-4"/></svg>`,
+        SEDANG_DIBUAT: `<svg viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3"/><path d="M8 4v2"/><path d="M16 4v2"/><path d="M4 11h16a1 1 0 0 1 1 1v1a7 7 0 0 1-7 7h-4a7 7 0 0 1-7-7v-1a1 1 0 0 1 1-1Z"/><path d="M21 12h2"/></svg>`,
+        SELESAI: `<svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 19h20"/><path d="M4 19a8 8 0 0 1 16 0"/><path d="M12 7v4"/><circle cx="12" cy="6" r="1"/></svg>`
+    };
+
+    async function fetchStatus() {
+        if (!orderId) return;
+        try {
+            const res = await fetch(`/api/orders/${orderId}`);
+            const order = await res.json();
+            if (order.error) return;
+
+            if (previousStatus !== null && previousStatus !== order.status) {
+                if (order.status === 'SEDANG_DIBUAT') {
+                    playSound('sndAccepted');
+                } else if (order.status === 'SELESAI') {
+                    playSound('sndReady');
+                }
+            }
+            previousStatus = order.status;
+
+            const code = order.orderCode || ('ORD-' + String(order.orderId).padStart(4, '0'));
+            document.getElementById('metaText').textContent = `${code} • Pukul ${order.orderTime}`;
+            document.getElementById('codeBox').textContent = code;
+            document.getElementById('receiptCode').textContent = code;
+            document.getElementById('timeText').textContent = order.orderTime;
+            document.getElementById('tablePill').textContent = order.tableNumber.toUpperCase();
+            document.getElementById('custText').textContent = order.customerName || '-';
+            document.getElementById('payText').textContent = order.paymentMethod || 'Bayar di Kasir';
+            document.getElementById('noteText').textContent = `Catatan: ${order.note}`;
+            document.getElementById('subText').textContent = formatRp(order.subtotal || order.total);
+            document.getElementById('taxText').textContent = formatRp(order.tax || 0);
+            document.getElementById('totalText').textContent = formatRp(order.total);
+            document.getElementById('btnOrderAgain').href = `index.html?meja=${encodeURIComponent(order.tableNumber)}`;
+            document.getElementById('itemsList').innerHTML = order.items.map(i => `<div class="item-row"><span><b>${i.qty}x</b> ${i.menuName}</span><b>${formatRp(i.price * i.qty)}</b></div>`).join('');
+
+            const hero = document.getElementById('heroCard'), badge = document.getElementById('heroBadge'), heroIcon = document.getElementById('heroIcon'), title = document.getElementById('heroTitle'), sub = document.getElementById('heroSub'), stepper = document.getElementById('stepper');
+            document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+
+            if (order.status === 'MENUNGGU') {
+                hero.style.background = '#fffbeb'; badge.style.background = '#fef3c7'; badge.style.color = '#92400e';
+                badge.innerHTML = '<span class="live-dot"></span>MENUNGGU KONFIRMASI'; heroIcon.innerHTML = icons.MENUNGGU;
+                title.textContent = 'Pesanan Sudah Masuk!'; title.style.color = '#78350f';
+                sub.textContent = `Pesanan ${code} telah diterima kasir dan menunggu konfirmasi.`;
+                stepper.style.setProperty('--step-color', '#d97706'); document.getElementById('step1').classList.add('active');
+            } else if (order.status === 'SEDANG_DIBUAT') {
+                hero.style.background = '#eff6ff'; badge.style.background = '#dbeafe'; badge.style.color = '#1e40af';
+                badge.innerHTML = '<span class="live-dot"></span>SEDANG DIMASAK'; heroIcon.innerHTML = icons.SEDANG_DIBUAT;
+                title.textContent = 'Pesanan Diterima & Sedang Dimasak!'; title.style.color = '#1e3a8a';
+                sub.textContent = `Pesanan ${code} untuk ${order.tableNumber} sedang diracik di dapur.`;
+                stepper.style.setProperty('--step-color', '#2563eb'); document.getElementById('step1').classList.add('active'); document.getElementById('step2').classList.add('active');
+            } else if (order.status === 'SELESAI') {
+                hero.style.background = '#ecfdf5'; badge.style.background = '#d1fae5'; badge.style.color = '#065f46';
+                badge.innerHTML = '&#10004; PESANAN SELESAI'; heroIcon.innerHTML = icons.SELESAI;
+                title.textContent = 'Hidangan Siap Disajikan!'; title.style.color = '#064e3b';
+                sub.textContent = `Pesanan ${code} sedang diantar ke ${order.tableNumber}. Selamat menikmati!`;
+                stepper.style.setProperty('--step-color', '#16a34a'); document.getElementById('step1').classList.add('active'); document.getElementById('step2').classList.add('active'); document.getElementById('step3').classList.add('active');
+            }
+        } catch (e) {}
+    }
+
+    document.body.addEventListener('click', unlockAudio, { once: true });
+    fetchStatus();
+    setInterval(fetchStatus, 2500);
+</script>
+</body>
+</html>

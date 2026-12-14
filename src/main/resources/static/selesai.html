@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pesanan Selesai & Laporan Omset — Nusantara Kitchen</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { margin: 0; background: #f3f4f6; color: #18181b; }
+        header { background: #18181b; color: white; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .nav-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+        .tab-btn { background: #27272a; color: #d4d4d8; border: none; padding: 9px 14px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 13px; text-decoration: none; }
+        .tab-btn.active { background: #16a34a; color: white; }
+        .container { max-width: 960px; margin: 20px auto; padding: 0 16px; }
+
+        .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 20px; }
+        .stat-card { background: white; padding: 18px 20px; border-radius: 14px; border-left: 5px solid #16a34a; box-shadow: 0 2px 6px rgba(0,0,0,0.04); }
+        .stat-card.dark { border-left-color: #18181b; }
+        .stat-card.orange { border-left-color: #ea580c; }
+        .stat-label { font-size: 12px; color: #71717a; font-weight: 600; }
+        .stat-val { font-size: 22px; font-weight: 800; margin-top: 4px; }
+
+        .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 10px; flex-wrap: wrap; }
+        .search-input { padding: 10px 14px; border-radius: 10px; border: 1px solid #d4d4d8; font-size: 13px; width: 280px; background: white; }
+
+        .order-card { background: white; border: 1px solid #e4e4e7; border-radius: 16px; padding: 18px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.03); }
+        .order-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px; }
+        .code-badge { background: #18181b; color: #86efac; font-family: monospace; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 8px; letter-spacing: 0.5px; }
+        .status-pill { padding: 5px 12px; border-radius: 99px; font-size: 11px; font-weight: 800; background: #d1fae5; color: #065f46; }
+        .meta-tags { display: flex; gap: 8px; font-size: 12px; color: #52525b; margin-bottom: 10px; flex-wrap: wrap; }
+        .tag { background: #f4f4f5; padding: 3px 10px; border-radius: 6px; font-weight: 600; }
+        .order-bottom { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; padding-top: 12px; border-top: 1px solid #f4f4f5; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div>
+        <div style="font-weight:800; font-size:17px;">RIWAYAT PESANAN SELESAI & LAPORAN OMZET</div>
+        <div style="font-size:11px; color:#a1a1aa;">Rekapitulasi transaksi selesai dan total pendapatan</div>
+    </div>
+    <div class="nav-tabs">
+        <a href="kasir.html" class="tab-btn">&larr; Kembali ke Antrean Kasir</a>
+        <button class="tab-btn active">&#10004; Pesanan Selesai & Omzet</button>
+    </div>
+</header>
+
+<div class="container">
+    <div class="stats">
+        <div class="stat-card dark">
+            <div class="stat-label">Total Pesanan Selesai</div>
+            <div class="stat-val" id="statDoneCount">0</div>
+        </div>
+        <div class="stat-card orange">
+            <div class="stat-label">Subtotal Penjualan (Sebelum Pajak)</div>
+            <div class="stat-val" id="statSubtotal">Rp 0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Total Omzet Bersih (+PB1 10%)</div>
+            <div class="stat-val" style="color:#16a34a;" id="statRevenue">Rp 0</div>
+        </div>
+    </div>
+
+    <div class="toolbar">
+        <div style="font-weight:800; font-size:15px;">Daftar Pesanan Telah Selesai</div>
+        <input type="text" id="searchCode" class="search-input" placeholder="Cari kode pesanan, meja, atau nama..." oninput="renderDoneOrders()">
+    </div>
+
+    <div id="doneContainer">Memuat data pesanan selesai...</div>
+</div>
+
+<script>
+    let doneOrders = [];
+    const formatRp = (n) => 'Rp ' + n.toLocaleString('id-ID');
+
+    async function loadDoneOrders() {
+        try {
+            const res = await fetch('/api/orders');
+            const data = await res.json();
+            doneOrders = data.filter(o => o.status === 'SELESAI');
+            renderDoneOrders();
+        } catch (e) {}
+    }
+
+    function renderDoneOrders() {
+        const q = document.getElementById('searchCode').value.toLowerCase();
+        let totalSub = 0;
+        let totalRev = 0;
+
+        doneOrders.forEach(o => {
+            totalSub += (o.subtotal || o.total);
+            totalRev += o.total;
+        });
+
+        document.getElementById('statDoneCount').textContent = doneOrders.length;
+        document.getElementById('statSubtotal').textContent = formatRp(totalSub);
+        document.getElementById('statRevenue').textContent = formatRp(totalRev);
+
+        const filtered = doneOrders.filter(o => {
+            const code = (o.orderCode || '').toLowerCase();
+            const table = (o.tableNumber || '').toLowerCase();
+            const cust = (o.customerName || '').toLowerCase();
+            return code.includes(q) || table.includes(q) || cust.includes(q);
+        });
+
+        const container = document.getElementById('doneContainer');
+        if (filtered.length === 0) {
+            container.innerHTML = '<div style="text-align:center; color:#71717a; padding:45px; background:white; border-radius:16px;">Belum ada riwayat pesanan yang selesai.</div>';
+            return;
+        }
+
+        container.innerHTML = filtered.map(o => {
+            const code = o.orderCode || ('ORD-' + String(o.orderId).padStart(4, '0'));
+            return `
+            <div class="order-card">
+                <div class="order-top">
+                    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                        <span class="code-badge">${code}</span>
+                        <span style="font-weight:800; font-size:16px;">${o.tableNumber}</span>
+                    </div>
+                    <span class="status-pill">&#10004; SELESAI</span>
+                </div>
+                <div class="meta-tags">
+                    <span class="tag">&#128100; ${o.customerName || 'Pelanggan'}</span>
+                    <span class="tag">&#128179; ${o.paymentMethod || 'Bayar di Kasir'}</span>
+                    <span class="tag">&#128337; ${o.orderTime}</span>
+                </div>
+                <div style="font-size:13px; line-height:1.7;">
+                    ${o.items.map(i => `&bull; <b>${i.qty}x</b> ${i.menuName} (${formatRp(i.price * i.qty)})`).join('<br>')}
+                    <div style="color:#71717a; margin-top:6px; font-style:italic;">Catatan: ${o.note}</div>
+                </div>
+                <div class="order-bottom">
+                    <span style="font-size:12px; color:#71717a;">Subtotal: ${formatRp(o.subtotal || o.total)} • PB1: ${formatRp(o.tax || 0)}</span>
+                    <b style="font-size:16px; color:#16a34a;">${formatRp(o.total)}</b>
+                </div>
+            </div>`;
+        }).join('');
+    }
+
+    loadDoneOrders();
+    setInterval(loadDoneOrders, 4000);
+</script>
+</body>
+</html>

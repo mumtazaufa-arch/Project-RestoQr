@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cetak QR Tent Card Meja — Nusantara Kitchen</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { margin: 0; background: #faf8f5; text-align: center; color: #1c1917; }
+        header { background: #1c1917; color: white; padding: 18px; }
+        .tent-card { background: white; max-width: 340px; margin: 26px auto; border-radius: 24px; overflow: hidden; box-shadow: 0 14px 35px rgba(0,0,0,0.08); border: 1px solid #e7e5e4; }
+        .tent-top { background: linear-gradient(135deg, #ea580c, #c2410c); color: white; padding: 20px 16px; }
+        .tent-brand { font-size: 12px; font-weight: 700; letter-spacing: 1.5px; opacity: 0.9; }
+        .tent-table { font-size: 28px; font-weight: 800; margin-top: 4px; }
+        .tent-body { padding: 24px 20px; }
+        select { padding: 9px 14px; font-size: 14px; font-weight: 700; border-radius: 10px; border: 1px solid #d6d3d1; margin-bottom: 18px; width: 190px; }
+        .qr-frame { display: inline-block; padding: 14px; border: 2px dashed #ea580c; border-radius: 18px; background: #fff7ed; }
+        #qrcode { display: flex; justify-content: center; }
+        .steps-mini { display: flex; justify-content: space-around; margin-top: 18px; font-size: 11px; color: #57534e; font-weight: 700; }
+        .url-text { font-family: monospace; font-size: 10px; color: #a8a29e; word-break: break-all; margin-top: 14px; }
+        .btn { display: inline-block; margin-top: 16px; background: #16a34a; color: white; padding: 11px 18px; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 13px; border: none; cursor: pointer; }
+        @media print { .no-print { display: none; } body { background: white; } .tent-card { box-shadow: none; border: 2px solid #1c1917; } }
+    </style>
+</head>
+<body>
+<header class="no-print">
+    <div style="color:#fed7aa; font-weight:800; font-size:17px;">CETAK QR TENT CARD MEJA</div>
+    <div style="font-size:12px; color:#d6d3d1;">Pilih nomor meja lalu cetak untuk ditempel di meja restoran</div>
+</header>
+<div class="tent-card">
+    <div class="tent-top"><div class="tent-brand">NUSANTARA KITCHEN</div><div class="tent-table" id="badgeText">MEJA 01</div></div>
+    <div class="tent-body">
+        <select id="tableSelect" class="no-print" onchange="generateQR()">
+            <option value="Meja 01">Meja 01</option><option value="Meja 02">Meja 02</option><option value="Meja 03">Meja 03</option>
+            <option value="Meja 04">Meja 04</option><option value="Meja 05">Meja 05</option><option value="Meja 06">Meja 06</option>
+            <option value="Meja 07">Meja 07</option><option value="Meja 08">Meja 08</option><option value="Meja 09">Meja 09</option><option value="Meja 10">Meja 10</option>
+        </select>
+        <div class="qr-frame"><div id="qrcode"></div></div>
+        <div style="font-weight:800; font-size:16px; margin-top:14px;">Scan QR untuk Memesan</div>
+        <div class="steps-mini"><span>1. Scan Kamera</span><span>&bull;</span><span>2. Pilih Menu</span><span>&bull;</span><span>3. Pesanan Diantar</span></div>
+        <div class="url-text" id="urlPreview"></div>
+        <div class="no-print">
+            <a id="testLink" href="#" target="_blank" class="btn">Simulasi Pelanggan</a>
+            <button onclick="window.print()" class="btn" style="background:#1c1917;">Cetak Kartu</button>
+        </div>
+    </div>
+</div>
+<script>
+    let qrObj = new QRCode(document.getElementById("qrcode"), { width: 190, height: 190, colorDark: "#1c1917", colorLight: "#ffffff" });
+    function generateQR() {
+        const table = document.getElementById("tableSelect").value;
+        document.getElementById("badgeText").textContent = table.toUpperCase();
+        const baseUrl = window.location.href.replace("qr-generator.html", "index.html");
+        const fullUrl = `${baseUrl}?meja=${encodeURIComponent(table)}`;
+        qrObj.clear(); qrObj.makeCode(fullUrl);
+        document.getElementById("urlPreview").textContent = fullUrl;
+        document.getElementById("testLink").href = fullUrl;
+    }
+    generateQR();
+</script>
+</body>
+</html>
